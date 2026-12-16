@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Live darshan feed</title>
+<meta name="claude:search" content="A live darshan feed for 28 major temples and shrines across India, laid out like a local news app with category tabs, cards, search and a state filter. Tap a card to open its darshan page with the stream and temple details. A bar fixed at the bottom likes, saves, shares and slides up one comments panel over the content. White page with sindoor red and marigold, and drawn temple pictures.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;500;700;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1a1012);--ink:light-dark(#24100f,#fbeee6);--mut:light-dark(#75595a,#c3a5a1);--line:light-dark(#eeddd7,#3c2629);--red:light-dark(#b9131f,#ff6a62);--fill:#b9131f;--mari:#ffb31a;--soft:light-dark(#fff2d6,#33201b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Mukta,"Noto Sans Devanagari",system-ui,sans-serif;overflow-x:clip;padding-bottom:76px}
+h1,h2,h3,p{margin:0}h1,h2,h3{line-height:1.15;text-wrap:balance}
+button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer;background:none;border:0}a{color:var(--red)}
+:focus-visible{outline:3px solid var(--mari);outline-offset:2px}
+svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.art{display:block;width:100%;height:100%}[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{position:sticky;top:0;z-index:5;background:var(--fill);color:#fff}
+.in{max-width:1120px;margin:auto;padding-inline:16px}
+.top{display:flex;align-items:center;gap:12px;padding-block:10px}
+.logo{display:flex;align-items:center;gap:8px;font-weight:800;font-size:21px;line-height:1;color:#fff;text-decoration:none;flex:none;min-height:44px}
+.find{flex:1;max-width:420px;margin-left:auto;position:relative}
+.find input{width:100%;height:44px;border:0;border-radius:22px;padding:0 16px 0 42px;background:#fff;color:#24100f}
+.find input::placeholder{color:#75595a}.find svg{position:absolute;left:13px;top:11px;color:#75595a}
+.tabs{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
+.tabs button{flex:none;min-height:44px;padding:0 12px;color:#ffd9d2;font-weight:500;border-bottom:4px solid transparent}
+.tabs button[aria-pressed=true]{color:#fff;font-weight:700;border-color:var(--mari)}
+@media(max-width:420px){.logo{font-size:18px}}
+</style>
+<header><div class="in">
+<div class="top"><a class="logo" href="#home"><svg width="26" height="30" viewBox="0 0 26 30" aria-hidden="true"><path d="M13 1C18 8 19 12 13 17 7 12 8 8 13 1Z" fill="#ffb31a"/><path d="M2 17h22c0 7-5 11-11 11S2 24 2 17Z" fill="#fff"/></svg>Live darshan</a>
+<label class="find"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="q" type="search" placeholder="Temple or city" aria-label="Search temples"></label></div>
+<nav class="tabs" id="tabs" aria-label="Categories"></nav>
+</div></header>
+
+<style>
+main{display:grid;gap:32px;padding-block:18px 32px}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}
+.bar h1{font-size:clamp(22px,5.8vw,28px);white-space:nowrap}.bar select{height:44px;max-width:48%;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:0 10px}
+.card{border-bottom:1px solid var(--line);padding-block:14px 4px}
+.card>a{color:inherit;text-decoration:none;display:grid;grid-template-columns:minmax(0,1fr) 124px;gap:14px}
+.card.big:first-child{padding-top:0}.card.big>a{grid-template-columns:minmax(0,1fr)}
+.pic{position:relative;border-radius:10px;overflow:hidden;aspect-ratio:4/3;align-self:start}.big .pic{aspect-ratio:16/9;order:-1;border-radius:14px}
+.card h2{font-size:19px;font-weight:700}.big h2{font-size:29px;font-weight:800}
+.src{display:flex;flex-wrap:wrap;gap:0 8px;font-size:14px;color:var(--mut);margin-bottom:4px}
+.tx{color:var(--mut);margin-top:5px;font-size:15px}.card:not(.big) .tx{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.tag{font-weight:700;color:var(--red)}.tag.q{color:var(--mut);font-weight:500}
+.tag.l::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:currentColor;margin-right:5px;animation:b 1.6s infinite}@keyframes b{50%{opacity:.3}}
+.play{position:absolute;right:8px;bottom:8px;width:36px;height:36px;border-radius:50%;background:var(--fill);display:grid;place-items:center}.big .play{width:60px;height:60px;right:16px;bottom:16px}
+.play::after{content:"";border-left:12px solid #fff;border-block:8px solid transparent;margin-left:3px}.big .play::after{border-left-width:20px;border-block-width:12px;margin-left:5px}
+.acts{display:flex;gap:2px;margin-left:-10px}
+.acts button,.acts a{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 10px;color:var(--mut);font-size:15px;text-decoration:none;border-radius:8px}
+.acts .on{color:var(--red);font-weight:700}.acts .on svg{fill:currentColor}.acts .end{margin-left:auto}
+.card.on .pic{display:none}.card.on>a{grid-template-columns:minmax(0,1fr)}
+.none{padding:36px 0;color:var(--mut);max-width:40ch}
+aside h2{font-size:20px;margin-bottom:6px}
+.row{display:grid;grid-template-columns:64px minmax(0,1fr);gap:12px;align-items:center;padding:8px 0;color:inherit;text-decoration:none;border-bottom:1px solid var(--line)}
+.row .pic{border-radius:8px}.row b{display:block;line-height:1.2}.row small{font-size:14px;color:var(--mut)}
+.note{font-size:14px;color:var(--mut);margin-top:16px}
+@media(min-width:900px){main.in{grid-template-columns:minmax(0,1fr) 320px}body{padding-bottom:0}aside{position:sticky;top:124px;align-self:start}.card>a{grid-template-columns:minmax(0,1fr) 190px}}
+</style>
+<style>
+.story{display:grid;gap:14px}.back{display:inline-flex;align-items:center;gap:6px;min-height:44px;font-weight:700;color:var(--red);padding:0;justify-self:start}
+.stage{position:relative;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:#000}.stage iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+@media(max-width:620px){.stage{margin-inline:-16px;border-radius:0}}@media(max-width:899px){.story .stage{position:sticky;top:52px;z-index:4;margin:-18px -16px 0;border-radius:0}}
+.go{position:absolute;inset:0;display:grid;place-items:center;text-decoration:none}.go b{background:var(--fill);color:#fff;border-radius:30px;padding:13px 22px;font-size:17px;display:flex;gap:10px;align-items:center}.go b::before{content:"";border-left:13px solid #fff;border-block:8px solid transparent}
+.alt{display:flex;flex-wrap:wrap;gap:0 18px;font-size:15px}.alt button,.alt a{min-height:44px;display:inline-flex;align-items:center;color:var(--red);padding:0;text-decoration:underline}
+.story h1{font-size:34px;font-weight:800}.story h1 span{display:block;font-size:21px;font-weight:500;color:var(--mut);margin-top:4px}
+.story .body{font-size:17px;max-width:65ch}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;background:var(--soft);border-radius:12px;padding:14px 16px;margin:0}.facts dt{font-size:14px;color:var(--mut)}.facts dd{margin:0;font-weight:700;line-height:1.25}
+.story .acts{border-block:1px solid var(--line);margin:0}
+#sbar{position:sticky;top:0;z-index:6;background:var(--bg);border-bottom:1px solid var(--line)}#sbar .in{display:flex;align-items:center;gap:10px;height:52px}
+#sbar button{display:grid;place-items:center;width:44px;height:44px;margin-left:-12px;color:var(--ink);padding:0;flex:none}#sbar b{display:block;line-height:1.15;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#sbar small{font-size:13px;color:var(--mut);display:block;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#cbar{position:fixed;inset:auto 0 0;z-index:6;background:var(--bg);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0)}
+#cbar .in{display:flex;align-items:center;gap:6px;padding-block:8px}.pill{flex:1;min-height:44px;text-align:left;border-radius:22px;background:var(--soft);color:var(--mut);padding:0 16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#cbar .acts{margin:0;border:0;flex:none;gap:0}#cbar .acts button{padding:0 8px;color:var(--ink)}#cbar .acts .on{color:var(--red)}#cbar .acts [data-a=share] span,#cbar .acts span:empty{display:none}#cbar .acts .end{margin:0}
+#shade{position:fixed;inset:0;z-index:7;background:#0007}
+#sheet{position:fixed;inset:auto 0 0;z-index:8;height:68dvh;background:var(--bg);border-radius:18px 18px 0 0;box-shadow:0 -6px 30px #0004;display:grid;grid-template-rows:auto minmax(0,1fr) auto;animation:up .22s ease-out}@keyframes up{from{transform:translateY(40%)}}
+.story-on #sheet{height:auto;top:calc(52px + 56.25vw)}
+.sh{display:flex;align-items:center;justify-content:space-between;padding:8px 8px 4px 16px;border-bottom:1px solid var(--line)}.sh h2{font-size:19px}.sh button{width:44px;height:44px;display:grid;place-items:center;padding:0}
+#slist{overflow-y:auto;overscroll-behavior:contain;padding:0 16px}
+.say{border-top:1px solid var(--line);padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px));display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:end;font-size:14px;color:var(--mut)}
+.say textarea{width:100%;height:46px;resize:none;border:1px solid var(--line);border-radius:22px;padding:9px 16px;background:var(--soft);color:var(--ink);font-size:16px;field-sizing:content;max-height:120px;min-height:46px}.say #lab,.say #how{grid-column:1/-1}
+@media(min-width:900px){#sheet,.story-on #sheet{inset:0 0 0 auto;width:400px;height:auto;top:0;border-radius:0}.story-on #shade{display:none}}
+.btn{background:var(--fill);color:#fff;font-weight:700;border-radius:22px;min-height:44px;padding:0 22px;flex:none}.btn:disabled{opacity:.5;cursor:default}
+.c{padding:12px 0;border-bottom:1px solid var(--line)}.c.re{margin-left:28px}.c p{overflow-wrap:anywhere;white-space:pre-wrap}.c b{margin-right:8px}.c time{font-size:14px;color:var(--mut)}
+.c button,.c a{font-size:14px;min-height:36px;padding:0 14px 0 0;color:var(--mut);display:inline-flex;align-items:center}
+.dock{position:fixed;inset:auto 0 0;z-index:5;background:var(--bg);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr);padding-bottom:env(safe-area-inset-bottom,0)}
+.dock a{display:grid;justify-items:center;gap:1px;padding:8px 0 7px;font-size:13px;color:var(--mut);text-decoration:none}.dock a[aria-current]{color:var(--red);font-weight:700}
+@media(min-width:900px){.dock{inset:auto auto 20px 50%;translate:-50%;border:1px solid var(--line);border-radius:18px;width:380px;box-shadow:0 8px 28px #0003}body{padding-bottom:100px}}
+#toast{position:fixed;left:50%;bottom:150px;translate:-50%;background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:22px;z-index:9;max-width:88vw}
+</style>
+<div id="sbar" hidden><div class="in"><button data-a="back" aria-label="Back to all darshan"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m14 6-6 6 6 6"/></svg></button><div><b id="sname"></b><small id="ssrc"></small></div></div></div>
+<main class="in">
+<section id="view" aria-live="off"></section>
+<aside><h2>Streaming through the day</h2><div id="rail"></div>
+<p class="note">Stream links checked on 16 December 2026 at about 8:30 am India time. Temples pause or move streams without notice, and darshan closes at set hours. “Temple channel” means the channel presents itself as run by the temple or its trust; “Devotee channel” is independent. This page is not run by any temple.</p></aside>
+</main>
+<nav class="dock" id="dock" aria-label="Main"></nav>
+<div id="cbar" hidden><div class="in"><button class="pill" data-a="write">Write a comment…</button><div class="acts" id="cacts"></div></div></div>
+<div id="shade" data-x hidden></div>
+<section id="sheet" role="dialog" aria-labelledby="sht" hidden><div class="sh"><h2 id="sht"></h2><button data-a="shutsheet" aria-label="Close comments"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div><div id="slist"></div>
+<form class="say" id="say"><label for="msg" id="lab" hidden></label><textarea id="msg" maxlength="600" rows="1" placeholder="Write a comment…" aria-label="Your comment"></textarea><button class="btn" id="post">Post</button><span id="how"></span></form></section>
+<div id="toast" role="status" hidden></div>
+
+<script>
+{
+// id,name,hindi,city,state,group,channel,channel name,own channel,when(day/aarti/fest),mode(c channel/l latest stream),art,palette,text
+const T=[
+['kashi','Kashi Vishwanath','श्री काशी विश्वनाथ','Varanasi','Uttar Pradesh','shiva','UCdMj2twWfMHXrWgX5oVdoyA','Shree Kashi Vishwanath Mandir Trust',1,'day','c','N',0,'Darshan of the Jyotirlinga on the west bank of the Ganga. The present temple was built by Ahilyabai Holkar of Indore in 1780.'],
+['tirumala','Tirumala Venkateswara','तिरुमला तिरुपति बालाजी','Tirumala','Andhra Pradesh','vishnu','UCS2Y83GD-fc7qqgNW5uj41g','SVBC TTD',1,'day','c','G',1,'SVBC is the devotional channel of Tirumala Tirupati Devasthanams. It carries sevas, processions and Brahmotsavams from the seven hills, between other programmes.'],
+['somnath','Somnath','श्री सोमनाथ महादेव','Prabhas Patan','Gujarat','shiva','UCT1egsvA08YcdMLiEu1DTRg','Somnath Temple - Official Channel',1,'day','l','N',2,'Counted as the first of the twelve Jyotirlingas, on the shore of the Arabian Sea. The trust often runs a darshan stream and a path or puja stream together.'],
+['mahakal','Mahakaleshwar','श्री महाकालेश्वर','Ujjain','Madhya Pradesh','shiva','UC7hmH7rEu5HPA8iDT7zkEow','ujjain mahakal live',0,'day','c','N',3,'The Jyotirlinga known for its south-facing linga and the bhasma aarti before dawn. The channel that carries the all-day stream is independent.'],
+['siddhivinayak','Siddhivinayak','श्री सिद्धिविनायक','Mumbai','Maharashtra','ganesh','UCF9FdiMBENIbM6jb44zWmCQ','Shree Siddhivinayak Ganapati Temple Trust',1,'day','l','D',1,'Mumbai’s best-known Ganesh temple, at Prabhadevi. Tuesday is its busiest day.'],
+['shirdi','Shirdi Sai Baba','श्री साईबाबा समाधी मंदिर','Shirdi','Maharashtra','more','UCoj525WIszT7Mnp7seDPsTA','Shirdi Live Today',0,'day','c','D',0,'Darshan from the Samadhi Mandir, where Sai Baba was laid to rest in 1918. The Sansthan Trust has its own channel, which streams less often.'],
+['dwarka','Dwarkadhish','श्री द्वारकाधीश','Dwarka','Gujarat','vishnu','UCBAvMHZO3BIfMMhOK9LMOYQ','Shri Dwarkadhish Mandir',1,'day','c','N',2,'The five-storey Jagat Mandir of Krishna as king of Dwarka. The flag above its spire is changed several times a day, and those ceremonies are streamed too.'],
+['ayodhya','Shri Ram Janmabhoomi','श्री राम जन्मभूमि मंदिर','Ayodhya','Uttar Pradesh','vishnu','UCIbhcJEGjI7fRfKiG_p0Mqg','Shri Ram Janmbhoomi Teerth Kshetra',1,'aarti','l','N',0,'Morning aarti of Ram Lalla from the temple consecrated on 22 January 2024. Outside aarti time, the player shows the most recent stream.'],
+['golden','Harmandir Sahib','ਸ੍ਰੀ ਹਰਿਮੰਦਰ ਸਾਹਿਬ','Amritsar','Punjab','more','UCYn6UEtQ771a_OWSiNBoG8w','SGPC, Sri Amritsar',1,'day','l','S',2,'Gurbani kirtan from the Golden Temple, the holiest gurdwara in Sikhism. The channel streams kirtan and the daily Hukamnama.'],
+['dagdusheth','Dagdusheth Halwai Ganpati','श्रीमंत दगडूशेठ गणपती','Pune','Maharashtra','ganesh','UCFUYpQptYcTT_IKWf2GlESg','Official Shrimant Dagdusheth Halwai Ganpati Trust',1,'day','c','N',1,'Pune’s beloved Ganpati, with a festival that goes back to 1893. Aarti and abhishek are streamed daily.'],
+['pandharpur','Vitthal Rukmini','श्री विठ्ठल रुक्मिणी','Pandharpur','Maharashtra','vishnu','UCCunHgsT7Hhogo40FHbhfDg','श्री विठ्ठल रुक्मिणी मंदिरे समिती',1,'day','l','N',3,'Vithoba standing on the brick, hands on hips. Warkaris walk here for Ashadhi and Kartiki Ekadashi.'],
+['banke','Banke Bihari','श्री बाँके बिहारी जी','Vrindavan','Uttar Pradesh','vishnu','UCwh96MUAk0m81vEXaHVm6Ng','Thakurji Shri Banke Bihari ji',1,'aarti','l','D',1,'The curtain before Thakurji is drawn again and again during darshan. The temple began official live broadcasts in March 2026.'],
+['omkar','Omkareshwar','श्री ओंकारेश्वर','Mandhata','Madhya Pradesh','shiva','UCsIZ3yYwCW4316fPX3V-4lg','Shri Omkareshwar Jyotirlinga Official',1,'day','c','N',2,'A Jyotirlinga on Mandhata island in the Narmada. The camera looks straight down on the linga.'],
+['srisailam','Srisailam Mallikarjuna','श्री मल्लिकार्जुन','Srisailam','Andhra Pradesh','shiva','UCNIzL2dT2gZxQae2LHXvl0A','Srisaila Tv',1,'day','l','G',3,'Shiva as Mallikarjuna with Goddess Bhramaramba, honoured as both a Jyotirlinga and a Shakti Peetha. The devasthanam runs a 24-hour web channel in Telugu.'],
+['salangpur','Kashtabhanjan Hanumanji','श्री कष्टभंजन देव','Salangpur','Gujarat','more','UCI1r_MNxzyvUPHyTdWDe4NA','Salangpur Hanumanji - Official',1,'day','c','N',0,'Hanuman as the remover of troubles, installed by Gopalanand Swami. The temple lists 9:00 pm as the time darshan closes.'],
+['naina','Naina Devi','श्री नैना देवी','Bilaspur','Himachal Pradesh','devi','UCeHrvDbvedJ6b_RPJWmQJFw','Temple Trust Shri Naina Devi Ji Official',1,'day','c','H',2,'A hilltop Shakti Peetha near the Punjab border. Crowds are largest in Navratri and Shravan.'],
+['ambabai','Ambabai Mahalakshmi','श्री अंबाबाई महालक्ष्मी','Kolhapur','Maharashtra','devi','UCcMSlXWOYWCPiFR3-sM-rEg','श्री अंबाबाई / महालक्ष्मी देवी दर्शन',0,'day','c','N',1,'A Shakti Peetha where the setting sun reaches the goddess during Kirnotsav. This stream comes from an independent channel.'],
+['mahalakshmi','Mahalakshmi','श्री महालक्ष्मी मंदिर','Mumbai','Maharashtra','devi','UCqNGTFK0_nHU2Ldj3ZKScYw','Shree Mahalakshmi Mandir Mumbai Official',1,'day','c','N',2,'Mahalakshmi, Mahakali and Mahasaraswati together in one shrine beside the sea.'],
+['jhandewalan','Jhandewalan Devi','झण्डेवाला देवी मन्दिर','New Delhi','Delhi','devi','UCIJRBcw5zjonzYSUXrunsVw','Jhandewala Devi Mandir',1,'aarti','l','N',0,'Delhi’s well-known Devi temple near Karol Bagh. Aarti is streamed through the day.'],
+['dakshineswar','Dakshineswar Kali','দক্ষিণেশ্বর কালী মন্দির','Kolkata','West Bengal','devi','UCzz1F1BYfBg_D23SpOnsRMw','Dakshineswar Kali Temple & Debottar Estate',1,'aarti','l','B',3,'Ma Bhavatarini in the nine-spired temple that Rani Rashmoni opened in 1855 on the Hooghly. Sri Ramakrishna served here as priest.'],
+['mayapur','ISKCON Mayapur','श्री मायापुर','Mayapur','West Bengal','vishnu','UCypj9Vvizo4cCERfDFIG3zw','Mayapur TV',1,'aarti','l','D',2,'Aarti and kirtan from the world headquarters of ISKCON. Mangala arati starts the day’s broadcast.'],
+['vrindavan','ISKCON Vrindavan','कृष्ण बलराम मंदिर','Vrindavan','Uttar Pradesh','vishnu','UCAA6IsLVfbHrP1I_lzxv09Q','ISKCON Vrindavan',1,'day','l','D',0,'The Krishna Balaram Mandir, opened in 1975. Streams are mostly Bhagavatam classes and kirtan, with darshan on festivals.'],
+['bangalore','ISKCON Bangalore','श्री राधा कृष्णचंद्र मंदिर','Bengaluru','Karnataka','vishnu','UCPXnayBvF7ynbG_I3VOTgIg','ISKCON Bangalore',1,'day','l','G',1,'Radha Krishnachandra on Hare Krishna Hill in Rajajinagar. The newest stream can be a festival or a lecture.'],
+['govind','Govind Dev Ji','श्री गोविंद देव जी','Jaipur','Rajasthan','vishnu','UC8MfXsEAv5HN8qGwA6bfz1g','Jaipur Devotional shri Govind Dev ji',0,'aarti','l','D',3,'Krishna in Jaipur’s City Palace gardens, with seven jhankis through the day. An independent channel streams the aartis on many days.'],
+['vaishno','Vaishno Devi','श्री माता वैष्णो देवी','Katra','Jammu and Kashmir','devi','','maavaishnodevi.org',1,'site','x','H',0,'The cave shrine in the Trikuta hills. The Shrine Board put a live darshan service on its own website in October 2023, and its videos cannot play inside other pages.'],
+['puri','Jagannath Puri','ଶ୍ରୀ ଜଗନ୍ନାଥ ମନ୍ଦିର','Puri','Odisha','vishnu','UCstacpPsNLSiGcYe7qbF14Q','Shree Jagannatha Temple Administration, Puri',1,'fest','l','N',1,'There is no daily stream from the sanctum. The temple administration goes live for Rath Yatra, Niladri Bije and other festivals.'],
+['nathdwara','Shrinathji','श्रीनाथजी','Nathdwara','Rajasthan','vishnu','UCsXwdvZigny0t_d0TBIeHVA','Shrinathji Temple',1,'fest','l','D',2,'Krishna as a child lifting Govardhan, with eight darshans each day. The channel streams festivals such as Diwali and Annakut.'],
+['ambaji','Ambaji','श्री आरासुरी अंबाजी','Ambaji','Gujarat','devi','UCUge9PCf1By7w1DEP95xXoA','Ambaji Temple Official',1,'fest','l','N',0,'A Shakti Peetha where a sacred yantra is worshipped in place of an idol. Streams cluster around festivals and the Bhadarvi Poonam fair.']
+].map(a=>Object.fromEntries('id n h city st g ch cn own w m art pal tx'.split(' ').map((k,i)=>[k,a[i]])));
+const byId=Object.fromEntries(T.map(t=>[t.id,t]));
+const CAT=[['all','For you'],['day','Live all day'],['shiva','Shiva'],['vishnu','Vishnu and Krishna'],['devi','Devi'],['ganesh','Ganesh'],['more','Sai, Hanuman, Gurdwara']];
+const WHEN={day:'Live daily',aarti:'Live at aarti time',fest:'Live on festivals',site:'On the shrine’s site'};
+const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const I={like:'<path d="M12 20S4 15 4 9a4.200 4.200 0 0 1 8-2 4.200 4.200 0 0 1 8 2c0 6-8 11-8 11Z"/>',talk:'<path d="M4 5h16v11H11l-5 4v-4H4Z"/>',share:'<path d="M4 12v7h16v-7M12 15V4M8 8l4-4 4 4"/>',save:'<path d="M6 4h12v16l-6-5-6 5Z"/>',home:'<path d="M4 11 12 4l8 7v9h-5v-6H9v6H4Z"/>',live:'<circle cx="12" cy="12" r="3"/><path d="M6 6a8.500 8.500 0 0 0 0 12M18 6a8.500 8.500 0 0 1 0 12"/>',back:'<path d="m14 6-6 6 6 6"/>'};
+const ic=k=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${I[k]}</svg>`;
+
+// temple pictures
+let n=0;
+const PAL=[['#f7913d','#ffd98a','#c9573a','#8d2f2c','#5d1c27'],['#ffc24a','#fff0bd','#e8a13a','#b5642a','#7a2d22'],['#4fa9c4','#ffe3b0','#dfb27a','#a9774f','#245c72'],['#40285f','#ee7a6b','#8a4a6b','#552c50','#2b1738']];
+const spire=(x,y,w,h,a,b)=>`<path d="M${x-w} ${y}C${x-w} ${y-h*.5} ${x-w*.42} ${y-h*.85} ${x-w*.2} ${y-h}h${w*.4}C${x+w*.42} ${y-h*.85} ${x+w} ${y-h*.5} ${x+w} ${y}Z" fill="${a}"/><path d="M${x+w*.12} ${y}V${y-h}h${w*.08}C${x+w*.42} ${y-h*.85} ${x+w} ${y-h*.5} ${x+w} ${y}Z" fill="${b}"/><path d="M${x-w*.45} ${y}C${x-w*.45} ${y-h*.5} ${x-w*.2} ${y-h*.85} ${x-w*.08} ${y-h}" fill="none" stroke="${b}" stroke-width="1.500"/><ellipse cx="${x}" cy="${y-h}" rx="${w*.34}" ry="${w*.12}" fill="${b}"/><path d="M${x-3} ${y-h-2}q3-11 6 0Z" fill="#ffd45a"/>`;
+const dome=(x,y,r,a,b)=>`<path d="M${x-r} ${y}C${x-r*1.2} ${y-r*.9} ${x-r*.3} ${y-r} ${x} ${y-r*1.45}C${x+r*.3} ${y-r} ${x+r*1.2} ${y-r*.9} ${x+r} ${y}Z" fill="${a}"/><path d="M${x+r*.2} ${y}Q${x+r*.5} ${y-r*.8} ${x} ${y-r*1.45}C${x+r*.3} ${y-r} ${x+r*1.2} ${y-r*.9} ${x+r} ${y}Z" fill="${b}"/><path d="M${x} ${y-r*1.4}v-9" stroke="#ffd45a" stroke-width="3"/>`;
+const flag=(x,y,c)=>`<path d="M${x} ${y}v-22" stroke="#fff3d0" stroke-width="1.500"/><path d="M${x} ${y-22}q12-4 24 4-12 2-24 7Z" fill="${c}"/>`;
+const hall=(x,y,w,h,a,b,k)=>{let s=`<path d="M${x} ${y}h${w}v${h}h${-w}Z" fill="${a}"/><path d="M${x-5} ${y-5}h${w+10}v6h${-w-10}Z" fill="${b}"/>`;for(let i=0;i<k;i++){const q=w/k,c=x+q*i+q/2;s+=`<path d="M${c-q*.3} ${y+h}v${-h*.5}q${q*.3} ${-h*.42} ${q*.6} 0v${h*.5}Z" fill="#3d1119"/><circle cx="${c}" cy="${y+h-5}" r="2.200" fill="#ffd45a"/>`}return s};
+function art(t){
+ const [s1,s2,a,b,g]=PAL[t.pal],id='s'+n++,red=t.pal==0||t.pal==1?'#b9131f':'#ff7a3c';let m='';
+ if(t.art=='N')m=spire(112,126,21,56,a,b)+spire(212,126,21,56,a,b)+spire(162,126,36,98,a,b)+flag(162,27,red)+hall(82,112,160,34,a,b,7);
+ if(t.art=='G'){let y=146;for(let i=0;i<6;i++){const w=66-i*8,h=21-i*1.6;m+=`<path d="M${160-w} ${y}l4 ${-h}h${2*w-8}l4 ${h}Z" fill="${i%2?b:a}"/><path d="M${162+w*.35} ${y}l2 ${-h}h${w*.65-8}l4 ${h}Z" fill="#0002"/>`;for(let k=-3;k<4;k++)m+=`<rect x="${158+k*w*.26}" y="${y-h+5}" width="5" height="${h-8}" rx="2" fill="${i%2?'#ffd98a':'#5d1c27'}"/>`;y-=h}m+=`<path d="M130 ${y}q30-24 60 0Z" fill="#ffd45a"/>`+[140,150,160,170,180].map(x=>`<path d="M${x-2} ${y-7}q2-9 4 0Z" fill="#ffd45a"/>`).join('')+hall(36,126,56,20,a,b,3)+hall(228,126,56,20,a,b,3)+`<path d="M147 146v-17q13-12 26 0v17Z" fill="#3d1119"/>`}
+ if(t.art=='D')m=dome(98,108,17,'#fff4df',b)+dome(222,108,17,'#fff4df',b)+dome(160,104,34,'#fff4df',a)+flag(160,48,red)+hall(70,108,180,38,'#f6dcb8',b,7);
+ if(t.art=='H')m=`<path d="M0 150 70 62l34 34 62-74 58 70 34-26 62 84Z" fill="${b}"/><path d="m166 22 58 70 34-26 62 84H196Z" fill="#0002"/><path d="m166 22-16 19 12-3 8 8 10-6Z" fill="#fff"/>`+spire(166,108,13,42,'#fff0dc',a)+flag(166,64,'#b9131f')+hall(138,104,56,20,'#fff0dc',a,4)+`<path d="M166 124q-40 14-6 22t-30 18" stroke="#ffd98a" stroke-width="4" fill="none"/>`;
+ if(t.art=='B')m=[[104,112,10,34],[216,112,10,34],[124,88,10,34],[196,88,10,34]].map(q=>spire(...q,'#fff0dc',a)).join('')+`<path d="M92 112q68-18 136 0v34H92Z" fill="#fff0dc"/><path d="M114 90q46-14 92 0v16q-46-12-92 0Z" fill="#f3d3b4"/>`+spire(160,84,17,56,'#fff0dc',a)+[110,132,154,176,198].map(x=>`<path d="M${x} 146v-16q6-9 12 0v16Z" fill="#3d1119"/>`).join('');
+ if(t.art=='S')m=hall(112,104,96,40,'#ffcf4d','#c98512',5)+hall(124,82,72,20,'#ffdc73','#c98512',5)+dome(160,78,17,'#ffe08a','#e0a11e')+dome(122,100,6,'#ffe08a','#e0a11e')+dome(198,100,6,'#ffe08a','#e0a11e');
+ const water=t.pal==2||t.art=='B';
+ const base=water?`<path d="M0 146h320v34H0Z" fill="${g}"/>`+[0,1,2,3].map(i=>`<path d="M${30+i*62} ${154+i%2*9}h46M${96+i*50} ${169-i%2*5}h28" stroke="#ffe3b0" stroke-opacity=".55" stroke-width="2"/>`).join(''):`<path d="M0 146h320v34H0Z" fill="${g}"/><path d="M0 146h320v6H0ZM0 158h320v5H0Z" fill="#fff" fill-opacity=".14"/>`;
+ return `<svg class="art" viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Drawing for ${esc(t.n)}"><linearGradient id="${id}" x2="0" y2="1"><stop stop-color="${s1}"/><stop offset="1" stop-color="${s2}"/></linearGradient><path d="M0 0h320v180H0Z" fill="url(#${id})"/><circle cx="${t.pal%2?72:250}" cy="58" r="24" fill="#fff6d8" fill-opacity=".85"/><path d="M0 146V122q40-22 84-8t96-6 140 10v28Z" fill="${b}" fill-opacity=".28"/>${m}${base}${[40,88,232,280].map(x=>`<path d="M${x-7} 172h14q-2 6-7 6t-7-6Z" fill="#ffb31a"/><path d="M${x} 161q5 7 0 10-5-3 0-10Z" fill="#fff0a8"/>`).join('')}</svg>`}
+
+// state
+const host=/claude/i.test(location.hostname)||!!window.claude;let canEmbed=!host;
+const LS='darshan-v1',load=()=>{try{return JSON.parse(localStorage.getItem(LS))||{}}catch{return{}}},keep=()=>{try{localStorage.setItem(LS,JSON.stringify(L))}catch{}};
+const L={saved:[],mine:{likes:[],comments:[]},...load()};
+let cat='all',st='',q='',view='home',P={},me='me',mode=host?'wait':'local',names={},owner=false,db=null,user=null,ready=!host,ro=false,replyTo=null,feedY=0;
+if(!host)P={me:L.mine};
+const all=()=>Object.entries(P).flatMap(([u,d])=>(Array.isArray(d.comments)?d.comments:[]).filter(c=>c&&byId[c.t]).map(c=>({...c,u}))).sort((a,b)=>b.at-a.at);
+const liked=(t,u=me)=>(P[u]?.likes||[]).includes(t),likes=t=>Object.values(P).filter(d=>(d.likes||[]).includes(t)).length,talks=t=>all().filter(c=>c.t==t).length;
+const toast=m=>{const e=$('#toast');e.textContent=m;e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>e.hidden=true,3200)};
+const ago=at=>{const s=(Date.now()-at)/1e3;return s<60?'just now':s<3600?Math.floor(s/60)+' min ago':s<86400?Math.floor(s/3600)+' h ago':new Date(at).toLocaleDateString(undefined,{day:'numeric',month:'short'})};
+const watch=t=>t.ch?`https://www.youtube.com/channel/${t.ch}/live`:'https://www.maavaishnodevi.org/';
+const tag=t=>`<span class="tag ${t.w=='day'?'l':'q'}">${WHEN[t.w]}</span>`;
+
+const acts=t=>`<div class="acts" data-id="${t.id}"><button data-a="like" aria-label="Like ${esc(t.n)}">${ic('like')}<span></span></button><button data-a="talk" aria-label="Comments on ${esc(t.n)}">${ic('talk')}<span></span></button><button data-a="share">${ic('share')}<span>Share</span></button><button class="end" data-a="save" aria-label="Save ${esc(t.n)}">${ic('save')}</button></div>`;
+const card=(t,big)=>`<article class="card${big?' big':''}"><a href="#${t.id}"><div><p class="src"><span>${esc(t.city)}, ${esc(t.st)}</span>${tag(t)}</p><h2>${esc(t.n)}</h2><p class="tx">${esc(t.tx)}</p></div><div class="pic">${art(t)}<span class="play"></span></div></a>${acts(t)}</article>`;
+const row=t=>`<a class="row" href="#${t.id}"><span class="pic">${art(t)}</span><span><b>${esc(t.n)}</b><small>${esc(t.city)}, ${esc(t.st)}</small></span></a>`;
+function counts(){document.querySelectorAll('.acts[data-id]').forEach(e=>{const t=e.dataset.id,[a,b,,d]=e.children;const k=likes(t),c=talks(t);a.className=liked(t)?'on':'';a.setAttribute('aria-pressed',liked(t));const bar=e.id=='cacts';a.lastChild.textContent=k||(bar?'':'Like');b.lastChild.textContent=c||(bar?'':'Comment');d.className='end'+(L.saved.includes(t)?' on':'');d.setAttribute('aria-pressed',L.saved.includes(t))})}
+function list(){const k=q.toLowerCase();return T.filter(t=>(view!='saved'||L.saved.includes(t.id))&&(cat=='all'||t.g==cat||t.w==cat)&&(!st||t.st==st)&&(!k||(t.n+t.h+t.city+t.st).toLowerCase().includes(k)))}
+function cards(){const r=list();$('#list').innerHTML=r.length?r.map((t,i)=>card(t,i%6==0)).join(''):`<p class="none">${view=='saved'&&!L.saved.length?'Nothing saved yet. Tap the ribbon on any temple and it will wait for you here.':'No temple matches these filters. Clear the search or choose all states.'}</p>`;counts()}
+function feed(){$('#view').innerHTML=`<div class="bar"><h1>${view=='saved'?'Saved temples':'Today’s darshan'}</h1><select id="state" aria-label="State"><option value="">All states</option>${[...new Set(T.map(t=>t.st))].sort().map(s=>`<option${s==st?' selected':''}>${s}</option>`).join('')}</select></div><div id="list"></div>`;cards()}
+
+const frame=(t,l,auto)=>`<iframe title="${esc(t.n)} live darshan" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" src="https://www.youtube.com/embed/${l?'videoseries?list=UULV'+t.ch.slice(2):'live_stream?channel='+t.ch}&playsinline=1&rel=0${auto?'&autoplay=1':''}"></iframe>`;
+function shut(){document.querySelectorAll('.card.on').forEach(c=>{c.classList.remove('on');c.querySelector('.stage').remove();c.querySelector('.alt').remove()})}
+function playCard(c,t,alt){shut();const l=(t.m=='l')!=!!alt;c.classList.add('on');c.insertAdjacentHTML('afterbegin',`<div class="stage">${frame(t,l,1)}</div><div class="alt"><button data-a="calt" data-alt="${alt?'':1}">Not playing? Try the ${l?'live channel':'latest stream'}</button><button data-a="shut">Close player</button></div>`);c.querySelector('.stage').scrollIntoView({block:'center'})}
+function player(t,alt){const s=$('#stage');
+ if(canEmbed&&t.m!='x'){const l=(t.m=='l')!=!!alt;s.innerHTML=frame(t,l)}
+ else s.innerHTML=art(t)+`<a class="go" href="${watch(t)}" target="_blank" rel="noopener"><b>${t.ch?'Watch on YouTube':'Open the shrine’s site'}</b></a>`;
+ $('#alt').innerHTML=canEmbed&&t.m!='x'?`<button data-a="alt" data-alt="${alt?'':1}">Not playing? Try the ${(t.m=='l')!=!!alt?'live channel':'latest stream'}</button><a href="${watch(t)}" target="_blank" rel="noopener">Open on YouTube</a>`:''}
+function story(t){const near=T.filter(x=>x!=t&&x.g==t.g).slice(0,5);
+ $('#sname').textContent=t.n;$('#ssrc').textContent=t.cn;$('#cacts').dataset.id=t.id;$('#cacts').innerHTML=acts(t).replace(/^<div[^>]*>|<\/div>$/g,'');
+ $('#view').innerHTML=`<article class="story"><div class="stage" id="stage"></div><div class="alt" id="alt"></div><h1>${esc(t.n)}<span>${esc(t.h)}</span></h1><p class="body">${esc(t.tx)}</p><dl class="facts"><div><dt>Where</dt><dd>${esc(t.city)}, ${esc(t.st)}</dd></div><div><dt>When it streams</dt><dd>${WHEN[t.w]}</dd></div><div><dt>${t.own?'Temple channel':'Devotee channel'}</dt><dd>${esc(t.cn)}</dd></div></dl><section><h2 style="font-size:22px">More like this</h2>${near.map(row).join('')}</section></article>`;
+ player(t);counts()}
+// comments live in one site-level panel that slides over whatever is on screen
+let sid=null,opener=null;
+function unreply(){replyTo=null;$('#lab').hidden=true}
+function openSheet(id,write){if(sid!=id){$('#msg').value='';unreply()}opener=document.activeElement;sid=id;$('#sheet').hidden=false;$('#shade').hidden=!!byId[view];coms();gate();$('#slist').scrollTop=0;if(write)$('#msg').focus();else $('#sheet .sh button').focus({preventScroll:true})}
+function closeSheet(){if($('#sheet').hidden)return;$('#sheet').hidden=$('#shade').hidden=true;if(opener?.isConnected)opener.focus({preventScroll:true})}
+const who=u=>u==me?'You':names[u]||'Someone';
+const com=(c,link)=>`<div class="c${c.re&&!link?' re':''}"><b>${esc(who(c.u))}</b><time>${ago(c.at)}</time><p>${esc(c.x)}</p>${link?`<button data-a="talk" data-t="${c.t}">${esc(byId[c.t].n)}</button>`:`<button data-a="reply" data-c="${esc(c.re||c.id)}" data-n="${esc(who(c.u))}">Reply</button>`}${c.u==me||owner?`<button data-a="del" data-c="${esc(c.id)}" data-u="${esc(c.u)}">Delete</button>`:''}</div>`;
+function coms(){const a=all(),e=$('#coms');if(e)e.innerHTML=a.slice(0,80).map(c=>com(c,1)).join('')||'<p class="none">No comments yet. Open a temple and write the first one.</p>';
+ if(!sid)return;const r=a.filter(c=>c.t==sid),ids=new Set(r.map(c=>c.id));$('#sht').textContent=(r.length?r.length+(r.length==1?' comment':' comments'):'Comments')+' on '+byId[sid].n;
+ $('#slist').innerHTML=r.filter(c=>!c.re||!ids.has(c.re)).map(c=>com({...c,re:0})+r.filter(x=>x.re==c.id).reverse().map(x=>com(x)).join('')).join('')||(ready?'<p class="none">No comments yet. Share a prayer, or what you saw in darshan.</p>':'')}
+function gate(){const h=$('#how');if(!h)return;h.textContent=mode=='wait'?'Connecting to comments…':mode=='local'?'Saved on this device only':mode=='late'?'Comments can’t be reached yet':ro?'You can read here. The page owner can let you post.':'Everyone with access can read this';$('#post').disabled=$('#msg').disabled=!ready||ro}
+
+function route(){const h=location.hash.slice(1)||'home',was=view;if(was=='home'||was=='saved')feedY=feedY||0;
+ view=byId[h]||h=='saved'||h=='comments'?h:'home';const t=byId[view];
+ closeSheet();document.body.classList.toggle('story-on',!!t);$('header').hidden=$('#dock').hidden=!!t;$('#sbar').hidden=$('#cbar').hidden=!t;
+ if(t)story(t);else if(view=='comments'){$('#view').innerHTML='<div class="bar"><h1>Comments</h1></div><div id="coms"></div>';coms()}else feed();
+ $('#tabs').hidden=!!t||view=='comments';
+ $('#dock').innerHTML=[['home','home','Home'],['live','live','Live'],['comments','talk','Comments'],['saved','save','Saved']].map(([k,i,l])=>`<a href="#${k=='live'?'home':k}" data-k="${k}"${(k=='live'?view=='home'&&cat=='day':k=='home'?view=='home'&&cat!='day':view==k)?' aria-current="page"':''}>${ic(i)}${l}</a>`).join('');
+ scrollTo(0,!t&&byId[was]?feedY:0)}
+function tabs(){$('#tabs').innerHTML=CAT.map(([k,l])=>`<button data-cat="${k}" aria-pressed="${k==cat}">${l}</button>`).join('')}
+
+// saving: one document per person, one write at a time
+let chain=Promise.resolve();
+function change(u,f){if(!ready){toast('Still connecting. Try again in a moment.');return Promise.resolve(false)}if(ro){toast('The page owner can let you like and comment.');return Promise.resolve(false)}
+ const job=chain.then(async()=>{const old=P[u],d=JSON.parse(JSON.stringify({likes:old?.likes||[],comments:old?.comments||[]}));f(d);P={...P,[u]:d};counts();coms();
+  if(mode=='local'){L.mine=d;keep();return true}
+  try{await db.doc('people/'+u).set(d);return true}catch(e){P={...P};if(old)P[u]=old;else delete P[u];if(e?.code=='invalid_argument'&&u==me)ro=true;counts();coms();gate();toast(ro?'Only people the owner lets in can post here.':'That didn’t save. Please try again.');return false}});
+ chain=job.catch(()=>{});return job}
+async function share(t){const url=watch(t),x=`${t.n} live darshan, ${t.city}`;try{if(!host&&navigator.share){await navigator.share({title:x,text:x,url});return}await navigator.clipboard.writeText(x+'\n'+url);toast('Darshan link copied')}catch(e){if(e?.name!='AbortError')toast(url)}}
+async function saveTemple(id){L.saved=L.saved.includes(id)?L.saved.filter(x=>x!=id):[id,...L.saved];keep();counts();toast(L.saved.includes(id)?'Saved':'Removed from saved')}
+
+document.addEventListener('click',e=>{
+ const v=e.target.closest('.card .pic');if(v&&canEmbed){const c=v.closest('.card'),t=byId[c.querySelector('.acts').dataset.id];if(t.m!='x'){e.preventDefault();playCard(c,t);return}}
+ const a=e.target.closest('a[href^="#"]');if(a){if(view=='home'||view=='saved')feedY=scrollY;if(a.dataset.k||a.classList.contains('logo')){cat=a.dataset.k=='live'?'day':'all';st='';q=$('#q').value='';tabs();feedY=0;if((location.hash||'#home')==a.getAttribute('href')){e.preventDefault();route()}}return}
+ const c=e.target.closest('[data-cat]');if(c){cat=c.dataset.cat;tabs();route();return}
+ if(e.target.id=='shade'){closeSheet();return}
+ const b=e.target.closest('button[data-a]');if(!b)return;const id=b.closest('.acts')?.dataset.id,k=b.dataset.a;
+ if(k=='like')change(me,d=>{d.likes=d.likes.includes(id)?d.likes.filter(x=>x!=id):[...d.likes,id]});
+ if(k=='talk')openSheet(b.dataset.t||id);if(k=='write')openSheet(view,1);if(k=='shutsheet')closeSheet();if(k=='save')saveTemple(id);if(k=='share')share(byId[id]);if(k=='back')location.hash='home';if(k=='shut')shut();if(k=='calt'){const c=b.closest('.card');playCard(c,byId[c.querySelector('.acts').dataset.id],b.dataset.alt)}if(k=='alt')player(byId[view],b.dataset.alt);
+ if(k=='reply'){replyTo=b.dataset.c;$('#lab').textContent='Replying to '+b.dataset.n;$('#lab').hidden=false;$('#msg').focus()}
+ if(k=='del'){if(b.dataset.sure)change(b.dataset.u,d=>{d.comments=d.comments.filter(x=>x.id!=b.dataset.c)});else{b.dataset.sure=1;b.textContent='Tap again to delete'}}});
+document.addEventListener('submit',async e=>{e.preventDefault();const m=$('#msg'),x=m.value.trim();if(!x)return;const at=Date.now(),c={id:at.toString(36)+Math.random().toString(36).slice(2,7),t:sid,x,at};if(replyTo)c.re=replyTo;$('#post').disabled=true;
+ if(await change(me,d=>{d.comments=[...d.comments,c].slice(-200)})){m.value='';if(!c.re)$('#slist').scrollTop=0;unreply()}gate()});
+document.addEventListener('keydown',e=>{if(e.key=='Escape')closeSheet()});
+document.addEventListener('change',e=>{if(e.target.id=='state'){st=e.target.value;cards()}});
+$('#q').addEventListener('input',e=>{q=e.target.value.trim();if(view!='home'&&view!='saved'){location.hash='home'}else cards()});
+document.addEventListener('securitypolicyviolation',e=>{if(/frame/.test(e.effectiveDirective)&&canEmbed){canEmbed=false;shut();if(byId[view])player(byId[view])}});
+addEventListener('hashchange',route);
+$('#rail').innerHTML=T.filter(t=>t.w=='day').slice(0,7).map(row).join('');
+tabs();route();
+
+async function connect(){
+ if(!window.claude?.use){if(host){mode='local';P={me:L.mine};ready=true;gate();counts();coms()}return}
+ const late=setTimeout(()=>{if(!ready){mode='late';gate()}},10000);
+ try{[db,user]=await Promise.all([claude.use('db'),claude.use('user')]);const id=user&&await user.id();
+  if(!db||!id){clearTimeout(late);db=null;mode='local';P={me:L.mine};ready=true;gate();counts();coms();return}
+  me=id;owner=await user.isOwner()??false;ro=(await user.can('data.write'))===false;
+  db.collection('people').onSnapshot(async s=>{P=Object.fromEntries(s.docs.map(d=>[d.id,d.data()||{}]));if(!s.metadata.fromCache){clearTimeout(late);ready=true;mode='shared'}gate();counts();coms();
+   const ids=[...new Set(all().map(c=>c.u))].filter(u=>u!=me);if(ids.length){const p=await user.profiles(ids);ids.forEach(u=>{if(p[u]?.name)names[u]=p[u].name});coms()}},
+   ()=>{clearTimeout(late);ready=false;mode='late';gate()})}
+ catch{clearTimeout(late);mode='late';gate()}}
+connect();
+}
+</script>
+</body>
+</html>
